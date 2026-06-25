@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Missão Lúmen: Restaurando a Organização</title>
+  <style>
+    :root {
+      --bg-1: #071429;
+      --bg-2: #0d2247;
+      --panel: rgba(255, 255, 255, 0.1);
+      --panel-strong: rgba(255, 255, 255, 0.16);
+      --line: rgba(255, 255, 255, 0.18);
+      --text: #eef5ff;
+      --muted: #c8d8f4;
+      --blue: #4da3ff;
+      --blue-2: #77c0ff;
+      --gold: #f3c96a;
+      --gold-2: #ffe6a3;
+      --white: #ffffff;
+      --good: #55d88b;
+      --bad: #ff7878;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: 0.35s ease;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top right, rgba(243, 201, 106, 0.14), transparent 25%),
+        radial-gradient(circle at bottom left, rgba(77, 163, 255, 0.18), transparent 30%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+    }
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      background:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
+    }
+    body::after {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 10%),
+        radial-gradient(circle at 80% 40%, rgba(255,255,255,0.05), transparent 14%),
+        radial-gradient(circle at 50% 80%, rgba(243, 201, 106, 0.05), transparent 16%);
+      animation: floatBg 10s linear infinite alternate;
+    }
+    @keyframes floatBg {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-12px); }
+    }
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .screen {
+      display: none;
+      animation: fadeIn 0.6s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--gold), var(--blue));
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.06), var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .logo::before {
+      content: "L";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #0d2247;
+    }
+    .brand-text h1,
+    .brand-text h2,
+    .brand-text p {
+      margin: 0;
+    }
+    .brand-text h1 {
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      line-height: 1.1;
+    }
+    .brand-text p {
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--transition), opacity var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #10284c;
+      box-shadow: 0 8px 20px rgba(243, 201, 106, 0.28);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn-ghost {
+      background: rgba(77, 163, 255, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(77, 163, 255, 0.22);
+    }
+    .hero,
+    .chapter-layout,
+    .final-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-inner {
+      padding: 22px;
+    }
+    .character-card {
+      position: relative;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background:
+        radial-gradient(circle at top center, rgba(255,255,255,0.14), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    }
+    .lumi-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 20px 0;
+      min-height: 360px;
+    }
+    .lumi {
+      width: 240px;
+      height: 320px;
+      position: relative;
+      animation: lumiFloat 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 18px 30px rgba(0,0,0,0.3));
+    }
+    @keyframes lumiFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .lumi .hair-back,
+    .lumi .hair-front,
+    .lumi .face,
+    .lumi .body,
+    .lumi .arm-left,
+    .lumi .arm-right {
+      position: absolute;
+    }
+    .lumi .hair-back {
+      width: 180px;
+      height: 200px;
+      background: linear-gradient(180deg, #102b56, #1d4f95);
+      border-radius: 100px 100px 80px 80px;
+      left: 30px;
+      top: 30px;
+    }
+    .lumi .face {
+      width: 120px;
+      height: 140px;
+      background: #ffe7d6;
+      border-radius: 46% 46% 44% 44%;
+      left: 60px;
+      top: 54px;
+      z-index: 2;
+      box-shadow: inset 0 -8px 0 rgba(0,0,0,0.03);
+    }
+    .lumi .face::before,
+    .lumi .face::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 12px;
+      background: #244a88;
+      border-radius: 50%;
+      top: 52px;
+    }
+    .lumi .face::before {
+      left: 24px;
+    }
+    .lumi .face::after {
+      right: 24px;
+    }
+    .lumi .hair-front {
+      width: 146px;
+      height: 90px;
+      background: linear-gradient(180deg, #15386f, #245aa7);
+      border-radius: 80px 80px 26px 26px;
+      left: 46px;
+      top: 34px;
+      z-index: 3;
+      clip-path: polygon(0 0, 100% 0, 100% 48%, 86% 72%, 68% 54%, 50% 78%, 32% 54%, 14% 74%, 0 44%);
+    }
+    .lumi .body {
+      width: 170px;
+      height: 150px;
+      left: 36px;
+      top: 160px;
+      z-index: 1;
+      background: linear-gradient(180deg, #ffffff, #dbe9ff);
+      border-radius: 40px 40px 24px 24px;
+      border: 3px solid rgba(255,255,255,0.4);
+      overflow: hidden;
+    }
+    .lumi .body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 44%, var(--gold) 44%, var(--gold) 56%, transparent 56%),
+        linear-gradient(180deg, transparent 0 72%, #183d73 72%);
+      opacity: 0.95;
+    }
+    .lumi .body::after {
+      content: "";
+      position: absolute;
+      width: 70px;
+      height: 26px;
+      background: #183d73;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 26px;
+      clip-path: polygon(50% 100%, 0 0, 100% 0);
+    }
+    .lumi .arm-left,
+    .lumi .arm-right {
+      width: 34px;
+      height: 120px;
+      top: 172px;
+      background: linear-gradient(180deg, #edf5ff, #bfd2f0);
+      border-radius: 20px;
+      z-index: 0;
+    }
+    .lumi .arm-left {
+      left: 18px;
+      transform: rotate(18deg);
+    }
+    .lumi .arm-right {
+      right: 22px;
+      transform: rotate(-14deg);
+    }
+    .sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .sparkles span {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle, var(--gold-2), transparent 70%);
+      border-radius: 50%;
+      animation: sparkle 4s linear infinite;
+      opacity: 0.8;
+    }
+    .sparkles span:nth-child(1) { left: 18%; top: 18%; animation-delay: 0s; }
+    .sparkles span:nth-child(2) { left: 80%; top: 22%; animation-delay: 1s; }
+    .sparkles span:nth-child(3) { left: 66%; top: 64%; animation-delay: 2s; }
+    .sparkles span:nth-child(4) { left: 28%; top: 74%; animation-delay: 0.7s; }
+    .sparkles span:nth-child(5) { left: 52%; top: 10%; animation-delay: 1.8s; }
+    @keyframes sparkle {
+      0% { transform: scale(0.8) translateY(0); opacity: 0.2; }
+      50% { transform: scale(1.2) translateY(-8px); opacity: 1; }
+      100% { transform: scale(0.8) translateY(-16px); opacity: 0; }
+    }
+    .dialogue-box {
+      margin: 12px;
+      background: rgba(8, 20, 40, 0.78);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .nameplate {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold), #ffd97c);
+      color: #13294f;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .dialogue-text {
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 92px;
+    }
+    .content-card {
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+    }
+    .section-tag {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(77, 163, 255, 0.14);
+      border: 1px solid rgba(77, 163, 255, 0.28);
+      color: var(--blue-2);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .title-xl {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 0 0 12px;
+      line-height: 1.05;
+    }
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 780px;
+    }
+    .mission-card {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .mini-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      transition: transform var(--transition), background var(--transition);
+    }
+    .mini-card:hover {
+      transform: translateY(-4px);
+      background: rgba(255,255,255,0.12);
+    }
+    .mini-card h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      color: var(--gold-2);
+    }
+    .story-box {
+      margin-top: auto;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+    .chapter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .chapter-header h2 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+    }
+    .progress-shell {
+      width: min(100%, 320px);
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--blue-2));
+      transition: width 0.5s ease;
+    }
+    .org-chart {
+      display: grid;
+      gap: 18px;
+      margin: 16px 0 22px;
+      position: relative;
+    }
+    .org-top,
+    .org-bottom {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .org-node {
+      min-width: 180px;
+      text-align: center;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: var(--shadow);
+      animation: pulseNode 3s ease-in-out infinite;
+    }
+    .org-node strong {
+      display: block;
+      color: var(--gold-2);
+      margin-bottom: 6px;
+    }
+    @keyframes pulseNode {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .draggables,
+    .dropzones,
+    .task-pool,
+    .task-slots {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+    .draggables h3,
+    .dropzones h3,
+    .task-pool h3,
+    .task-slots h3 {
+      margin-top: 0;
+      color: var(--gold-2);
+    }
+    .drag-list,
+    .slot-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .drag-item,
+    .task-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(77, 163, 255, 0.22), rgba(255,255,255,0.08));
+      border: 1px solid rgba(255,255,255,0.12);
+      cursor: grab;
+      user-select: none;
+      font-weight: 700;
+      transition: transform var(--transition), opacity var(--transition), box-shadow var(--transition);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+    }
+    .drag-item:hover,
+    .task-item:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .drag-item.dragging,
+    .task-item.dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+    .dropzone,
+    .task-slot {
+      min-height: 86px;
+      margin-bottom: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px dashed rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.04);
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .dropzone.over,
+    .task-slot.over {
+      background: rgba(77, 163, 255, 0.12);
+      border-color: var(--blue-2);
+      transform: scale(1.01);
+    }
+    .dropzone.correct,
+    .task-slot.correct {
+      border-color: rgba(85, 216, 139, 0.8);
+      background: rgba(85, 216, 139, 0.14);
+    }
+    .dropzone.wrong,
+    .task-slot.wrong {
+      border-color: rgba(255, 120, 120, 0.85);
+      background: rgba(255, 120, 120, 0.12);
+    }
+    .zone-title {
+      font-weight: 800;
+      color: var(--blue-2);
+      margin-bottom: 10px;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      display: none;
+      line-height: 1.6;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .feedback.show {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+    .feedback.success {
+      background: rgba(85, 216, 139, 0.14);
+      color: #dff8ea;
+      border-color: rgba(85, 216, 139, 0.34);
+    }
+    .feedback.error {
+      background: rgba(255, 120, 120, 0.12);
+      color: #ffe5e5;
+      border-color: rgba(255, 120, 120, 0.34);
+    }
+    .flow-wrapper {
+      margin: 18px 0;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .flow-step {
+      flex: 1;
+      min-width: 150px;
+      padding: 14px;
+      text-align: center;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      position: relative;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .flow-step:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.18);
+    }
+    .arrow {
+      color: var(--gold);
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+    .calendar-board {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+    }
+    .calendar-col,
+    .schedule-col {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+    .calendar-col h3,
+    .schedule-col h3 {
+      margin-top: 0;
+      color: var(--gold-2);
+    }
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .day-slot {
+      min-height: 100px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px dashed rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.04);
+      transition: all var(--transition);
+    }
+    .day-slot.over {
+      border-color: var(--blue-2);
+      background: rgba(77, 163, 255, 0.1);
+    }
+    .day-slot.correct {
+      border-color: rgba(85, 216, 139, 0.8);
+      background: rgba(85, 216, 139, 0.14);
+    }
+    .day-slot.wrong {
+      border-color: rgba(255, 120, 120, 0.85);
+      background: rgba(255, 120, 120, 0.12);
+    }
+    .day-title {
+      font-weight: 800;
+      color: var(--blue-2);
+      margin-bottom: 8px;
+    }
+    .prod-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .status-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-weight: 700;
+    }
+    .chapter-actions,
+    .final-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .benefit-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .improvement-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .improvement-card {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+      transition: transform var(--transition);
+    }
+    .improvement-card:hover {
+      transform: translateY(-3px);
+    }
+    .improvement-card .value {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold-2);
+      margin-top: 8px;
+    }
+    .certificate {
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(243,201,106,0.16), rgba(255,255,255,0.08)),
+        rgba(255,255,255,0.06);
+      border: 1px solid rgba(243, 201, 106, 0.38);
+      box-shadow: 0 12px 28px rgba(243, 201, 106, 0.12);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .certificate::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+    .certificate h3 {
+      margin-top: 0;
+      font-size: 1.8rem;
+      color: var(--gold-2);
+    }
+    .certificate .seal {
+      width: 86px;
+      height: 86px;
+      margin: 14px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff4c7, var(--gold));
+      box-shadow: 0 0 0 8px rgba(255,255,255,0.08);
+      display: grid;
+      place-items: center;
+      color: #173768;
+      font-size: 2rem;
+      font-weight: 900;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .hidden {
+      display: none !important;
+    }
+    @media (max-width: 980px) {
+      .hero,
+      .chapter-layout,
+      .final-layout,
+      .game-grid,
+      .calendar-board {
+        grid-template-columns: 1fr;
+      }
+      .character-card,
+      .content-card {
+        min-height: auto;
+      }
+      .mission-card,
+      .improvement-grid {
+        grid-template-columns: 1fr;
+      }
+      .flow-steps {
+        flex-direction: column;
+      }
+      .arrow {
+        transform: rotate(90deg);
+      }
+      .day-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .app {
+        padding: 14px;
+      }
+      .panel-inner {
+        padding: 16px;
+      }
+      .lumi {
+        width: 200px;
+        height: 280px;
+      }
+      .lumi .hair-back { width: 152px; height: 180px; left: 26px; top: 28px; }
+      .lumi .face { width: 104px; height: 126px; left: 48px; top: 50px; }
+      .lumi .hair-front { width: 128px; left: 38px; top: 32px; }
+      .lumi .body { width: 150px; height: 130px; left: 28px; top: 146px; }
+      .lumi .arm-left { left: 12px; top: 156px; height: 106px; }
+      .lumi .arm-right { right: 14px; top: 156px; height: 106px; }
+      .dialogue-text {
+        min-height: auto;
+      }
+    }
+    .anime-character{
+  width: 280px;
+  max-width: 100%;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+  transition: .3s ease;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,.35));
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div class="brand-text">
+          <h1>Missão Lúmen</h1>
+          <p>Jogo educativo anime corporativo sobre organização, processos e produtividade.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="soundToggle" class="btn-secondary">Som: Desligado</button>
+        <button id="restartBtn" class="btn-ghost">Reiniciar</button>
+      </div>
+    </div>
+    <!-- TELA INICIAL -->
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <div class="panel character-card">
+          <div class="lumi-wrap">
+            <div class="lumi" aria-label="Lumi, assistente anime corporativa">
+              <div class="sparkles">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="hair-back"></div>
+              <div class="face"></div>
+              <div class="hair-front"></div>
+              <div class="arm-left"></div>
+              <div class="arm-right"></div>
+              <div class="body"></div>
+            </div>
+          </div>
+          <div class="dialogue-box">
+            <div class="nameplate">Lumi</div>
+            <div id="homeDialogue" class="dialogue-text">
+              Bem-vindo, consultor. A empresa Lúmen enfrenta atrasos, perda de informações e falhas de comunicação entre setores.
+              Sua missão é restaurar a organização com estratégia, clareza e processos bem definidos.
+            </div>
+          </div>
+        </div>
+        <div class="panel content-card">
+          <div class="panel-inner">
+            <div class="section-tag">Visual Novel Corporativa</div>
+            <h2 class="title-xl">Missão Lúmen: Restaurando a Organização</h2>
+            <p class="subtitle">
+              Você assume o papel de um consultor organizacional encarregado de transformar a rotina da empresa Lúmen.
+              Ao lado de Lumi, você vai estruturar responsabilidades, organizar o fluxo documental e montar um cronograma eficiente.
+            </p>
+            <div class="mission-card">
+              <div class="mini-card">
+                <h3>Problema 1</h3>
+                <p><strong>Atrasos</strong> na entrega de documentos comprometem decisões e prazos internos.</p>
+              </div>
+              <div class="mini-card">
+                <h3>Problema 2</h3>
+                <p><strong>Perda de informações</strong> reduz a confiabilidade dos processos e gera retrabalho.</p>
+              </div>
+              <div class="mini-card">
+                <h3>Problema 3</h3>
+                <p><strong>Comunicação fraca</strong> entre setores dificulta a coordenação da empresa.</p>
+              </div>
+            </div>
+            <div class="story-box">
+              <p>
+                Lumi será sua guia nesta jornada. Cada capítulo traz uma ferramenta essencial de gestão:
+                <strong>organograma</strong>, <strong>fluxograma</strong> e <strong>cronograma</strong>.
+              </p>
+              <div class="chapter-actions">
+                <div class="status-chips">
+                  <span class="chip">Capítulo 1: Organograma</span>
+                  <span class="chip">Capítulo 2: Fluxograma</span>
+                  <span class="chip">Capítulo 3: Cronograma</span>
+                </div>
+                <button id="startMissionBtn" class="btn-primary">Iniciar Missão</button>
+              </div>
+            </div>
+            <p class="footer-note">
+              Recursos inclusos: responsividade, animações leves, minigames interativos e efeitos sonoros opcionais.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- CAPÍTULO 1 -->
+    <section id="screen-ch1" class="screen">
+      <div class="chapter-layout">
+        <div class="panel character-card">
+          <div class="lumi-wrap">
+            <div class="lumi">
+              <div class="sparkles">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="hair-back"></div>
+              <div class="face"></div>
+              <div class="hair-front"></div>
+              <div class="arm-left"></div>
+              <div class="arm-right"></div>
+              <div class="body"></div>
+            </div>
+          </div>
+          <div class="dialogue-box">
+            <div class="nameplate">Lumi</div>
+            <div class="dialogue-text">
+              Primeiro, precisamos definir <strong>quem faz o quê</strong>. Um organograma reduz confusões, melhora a comunicação e evita tarefas sem responsável.
+            </div>
+          </div>
+        </div>
+        <div class="panel content-card">
+          <div class="panel-inner">
+            <div class="chapter-header">
+              <div>
+                <div class="section-tag">Capítulo 1</div>
+                <h2>Organograma</h2>
+                <p class="subtitle">
+                  Observe a estrutura da Lúmen e depois arraste cada colaborador para o setor correto.
+                </p>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-label">
+                  <span>Progresso geral</span>
+                  <span id="globalProgressText1">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div id="globalProgressFill1" class="progress-fill"></div>
+                </div>
+              </div>
+            </div>
+            <div class="org-chart">
+              <div class="org-top">
+                <div class="org-node">
+                  <strong>Diretoria Lúmen</strong>
+                  Estratégia, visão e decisões corporativas
+                </div>
+              </div>
+              <div class="org-bottom">
+                <div class="org-node">
+                  <strong>Comercial</strong>
+                  Atendimento, negociação e relacionamento
+                </div>
+                <div class="org-node">
+                  <strong>Operacional</strong>
+                  Execução, processos e entregas
+                </div>
+                <div class="org-node">
+                  <strong>Administrativo</strong>
+                  Controle, registros e suporte interno
+                </div>
+              </div>
+            </div>
+            <div class="game-grid">
+              <div class="draggables">
+                <h3>Colaboradores</h3>
+                <p class="hint">Arraste cada colaborador para o setor correspondente.</p>
+                <div id="employeeList" class="drag-list">
+                  <div class="drag-item" draggable="true" data-name="Ana - Vendas" data-sector="Comercial">Ana - Vendas</div>
+                  <div class="drag-item" draggable="true" data-name="Bruno - Logística" data-sector="Operacional">Bruno - Logística</div>
+                  <div class="drag-item" draggable="true" data-name="Carla - Arquivos" data-sector="Administrativo">Carla - Arquivos</div>
+                  <div class="drag-item" draggable="true" data-name="Diego - Clientes" data-sector="Comercial">Diego - Clientes</div>
+                  <div class="drag-item" draggable="true" data-name="Elaine - Processos" data-sector="Operacional">Elaine - Processos</div>
+                  <div class="drag-item" draggable="true" data-name="Fabio - Financeiro" data-sector="Administrativo">Fabio - Financeiro</div>
+                </div>
+              </div>
+              <div class="dropzones">
+                <h3>Setores</h3>
+                <div class="dropzone" data-sector="Comercial">
+                  <div class="zone-title">Comercial</div>
+                </div>
+                <div class="dropzone" data-sector="Operacional">
+                  <div class="zone-title">Operacional</div>
+                </div>
+                <div class="dropzone" data-sector="Administrativo">
+                  <div class="zone-title">Administrativo</div>
+                </div>
+              </div>
+            </div>
+            <div id="feedbackCh1" class="feedback"></div>
+            <div class="chapter-actions">
+              <button id="checkCh1Btn" class="btn-secondary">Verificar Organograma</button>
+              <button id="nextToCh2Btn" class="btn-primary hidden">Avançar para Fluxograma</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- CAPÍTULO 2 -->
+    <section id="screen-ch2" class="screen">
+      <div class="chapter-layout">
+        <div class="panel character-card">
+          <div class="lumi-wrap">
+            <div class="lumi">
+              <div class="sparkles">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="hair-back"></div>
+              <div class="face"></div>
+              <div class="hair-front"></div>
+              <div class="arm-left"></div>
+              <div class="arm-right"></div>
+              <div class="body"></div>
+            </div>
+          </div>
+          <div class="dialogue-box">
+            <div class="nameplate">Lumi</div>
+            <div class="dialogue-text">
+              Agora vamos organizar o <strong>caminho certo dos documentos</strong>. Um fluxo claro reduz atrasos, elimina retrabalho e evita a perda de informações.
+            </div>
+          </div>
+        </div>
+        <div class="panel content-card">
+          <div class="panel-inner">
+            <div class="chapter-header">
+              <div>
+                <div class="section-tag">Capítulo 2</div>
+                <h2>Fluxograma</h2>
+                <p class="subtitle">
+                  Primeiro observe o fluxo ideal. Depois organize as etapas na ordem correta.
+                </p>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-label">
+                  <span>Progresso geral</span>
+                  <span id="globalProgressText2">33%</span>
+                </div>
+                <div class="progress-bar">
+                  <div id="globalProgressFill2" class="progress-fill"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flow-wrapper">
+              <div class="flow-steps">
+                <div class="flow-step">Receber Documento</div>
+                <div class="arrow">→</div>
+                <div class="flow-step">Conferir</div>
+                <div class="arrow">→</div>
+                <div class="flow-step">Aprovar</div>
+                <div class="arrow">→</div>
+                <div class="flow-step">Arquivar</div>
+              </div>
+            </div>
+            <div class="game-grid">
+              <div class="draggables">
+                <h3>Etapas embaralhadas</h3>
+                <p class="hint">Arraste cada etapa para a posição correta do fluxo.</p>
+                <div id="flowItems" class="drag-list">
+                  <div class="drag-item flow-drag" draggable="true" data-step="Arquivar">Arquivar</div>
+                  <div class="drag-item flow-drag" draggable="true" data-step="Conferir">Conferir</div>
+                  <div class="drag-item flow-drag" draggable="true" data-step="Receber Documento">Receber Documento</div>
+                  <div class="drag-item flow-drag" draggable="true" data-step="Aprovar">Aprovar</div>
+                </div>
+              </div>
+              <div class="dropzones">
+                <h3>Monte o fluxo</h3>
+                <div class="task-slot" data-order="1" data-correct="Receber Documento">
+                  <div class="zone-title">1ª etapa</div>
+                </div>
+                <div class="task-slot" data-order="2" data-correct="Conferir">
+                  <div class="zone-title">2ª etapa</div>
+                </div>
+                <div class="task-slot" data-order="3" data-correct="Aprovar">
+                  <div class="zone-title">3ª etapa</div>
+                </div>
+                <div class="task-slot" data-order="4" data-correct="Arquivar">
+                  <div class="zone-title">4ª etapa</div>
+                </div>
+              </div>
+            </div>
+            <div id="feedbackCh2" class="feedback"></div>
+            <div class="chapter-actions">
+              <button id="checkCh2Btn" class="btn-secondary">Verificar Fluxograma</button>
+              <button id="nextToCh3Btn" class="btn-primary hidden">Avançar para Cronograma</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- CAPÍTULO 3 -->
+    <section id="screen-ch3" class="screen">
+      <div class="chapter-layout">
+        <div class="panel character-card">
+          <div class="lumi-wrap">
+            <div class="lumi">
+              <div class="sparkles">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="hair-back"></div>
+              <div class="face"></div>
+              <div class="hair-front"></div>
+              <div class="arm-left"></div>
+              <div class="arm-right"></div>
+              <div class="body"></div>
+            </div>
+          </div>
+          <div class="dialogue-box">
+            <div class="nameplate">Lumi</div>
+            <div class="dialogue-text">
+              O último passo é distribuir as atividades no tempo certo. Um bom cronograma aumenta a produtividade e garante entregas consistentes.
+            </div>
+          </div>
+        </div>
+        <div class="panel content-card">
+          <div class="panel-inner">
+            <div class="chapter-header">
+              <div>
+                <div class="section-tag">Capítulo 3</div>
+                <h2>Cronograma</h2>
+                <p class="subtitle">
+                  Organize as tarefas nos dias corretos para estabilizar o ritmo de trabalho da empresa Lúmen.
+                </p>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-label">
+                  <span>Progresso geral</span>
+                  <span id="globalProgressText3">66%</span>
+                </div>
+                <div class="progress-bar">
+                  <div id="globalProgressFill3" class="progress-fill"></div>
+                </div>
+              </div>
+            </div>
+            <div class="calendar-board">
+              <div class="calendar-col">
+                <h3>Atividades</h3>
+                <p class="hint">Arraste cada tarefa para o dia indicado.</p>
+                <div id="taskPool" class="slot-list">
+                  <div class="task-item" draggable="true" data-task="Receber contratos" data-day="Segunda">Receber contratos</div>
+                  <div class="task-item" draggable="true" data-task="Conferir dados" data-day="Terça">Conferir dados</div>
+                  <div class="task-item" draggable="true" data-task="Aprovar documentos" data-day="Quarta">Aprovar documentos</div>
+                  <div class="task-item" draggable="true" data-task="Arquivar registros" data-day="Quinta">Arquivar registros</div>
+                  <div class="task-item" draggable="true" data-task="Relatório final" data-day="Sexta">Relatório final</div>
+                </div>
+                <div class="prod-box">
+                  <div class="progress-label">
+                    <span>Produtividade</span>
+                    <span id="productivityText">0%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div id="productivityFill" class="progress-fill"></div>
+                  </div>
+                  <p class="hint">Cada tarefa correta aumenta o desempenho da equipe.</p>
+                </div>
+              </div>
+              <div class="schedule-col">
+                <h3>Quadro semanal</h3>
+                <div class="day-grid">
+                  <div class="day-slot" data-day="Segunda">
+                    <div class="day-title">Segunda</div>
+                  </div>
+                  <div class="day-slot" data-day="Terça">
+                    <div class="day-title">Terça</div>
+                  </div>
+                  <div class="day-slot" data-day="Quarta">
+                    <div class="day-title">Quarta</div>
+                  </div>
+                  <div class="day-slot" data-day="Quinta">
+                    <div class="day-title">Quinta</div>
+                  </div>
+                  <div class="day-slot" data-day="Sexta">
+                    <div class="day-title">Sexta</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="feedbackCh3" class="feedback"></div>
+            <div class="chapter-actions">
+              <button id="checkCh3Btn" class="btn-secondary">Verificar Cronograma</button>
+              <button id="finishMissionBtn" class="btn-primary hidden">Concluir Missão</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- TELA FINAL -->
+    <section id="screen-final" class="screen">
+      <div class="final-layout">
+        <div class="panel character-card">
+          <div class="lumi-wrap">
+            <div class="lumi">
+              <div class="sparkles">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="hair-back"></div>
+              <div class="face"></div>
+              <div class="hair-front"></div>
+              <div class="arm-left"></div>
+              <div class="arm-right"></div>
+              <div class="body"></div>
+            </div>
+          </div>
+          <div class="dialogue-box">
+            <div class="nameplate">Lumi</div>
+            <div class="dialogue-text">
+              Missão concluída. A Lúmen agora tem setores alinhados, fluxo documental padronizado e um cronograma funcional.
+              Excelente trabalho, consultor.
+            </div>
+          </div>
+        </div>
+        <div class="panel content-card">
+          <div class="panel-inner">
+            <div class="section-tag">Resultado Final</div>
+            <h2 class="title-xl">A empresa Lúmen foi restaurada</h2>
+            <p class="subtitle">
+              Com estrutura, processo e planejamento, a organização voltou ao controle.
+              Os indicadores abaixo mostram a evolução obtida ao longo da missão.
+            </p>
+            <div class="improvement-grid">
+              <div class="improvement-card">
+                <div>Comunicação</div>
+                <div class="value">+100%</div>
+              </div>
+              <div class="improvement-card">
+                <div>Organização</div>
+                <div class="value">+100%</div>
+              </div>
+              <div class="improvement-card">
+                <div>Controle de Processos</div>
+                <div class="value">+100%</div>
+              </div>
+              <div class="improvement-card">
+                <div>Produtividade</div>
+                <div class="value">+100%</div>
+              </div>
+            </div>
+            <div class="certificate">
+              <h3>Certificado de Consultor Organizacional</h3>
+              <p>Concedido por desempenho excepcional na reorganização da empresa Lúmen.</p>
+              <div class="seal">★</div>
+              <p><strong id="certificateName">Consultor Estratégico</strong></p>
+              <p>Missão concluída com excelência em estrutura, fluxo e produtividade.</p>
+            </div>
+            <div class="story-box">
+              <p>
+                A empresa agora opera com mais clareza, menos retrabalho e maior integração entre setores.
+                Lumi confirma que a missão foi um sucesso.
+              </p>
+              <div class="final-actions">
+                <button id="playAgainBtn" class="btn-primary">Jogar Novamente</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    // =========================================================
+    // MISSÃO LÚMEN - JAVASCRIPT
+    // Estrutura organizada por capítulos e funções reutilizáveis.
+    // =========================================================
+    const screens = {
+      home: document.getElementById("screen-home"),
+      ch1: document.getElementById("screen-ch1"),
+      ch2: document.getElementById("screen-ch2"),
+      ch3: document.getElementById("screen-ch3"),
+      final: document.getElementById("screen-final")
+    };
+    const state = {
+      soundOn: true,
+      chapter1Done: false,
+      chapter2Done: false,
+      chapter3Done: false
+    };
+    // ---------------------------------------------------------
+    // NAVEGAÇÃO ENTRE TELAS
+    // ---------------------------------------------------------
+    function showScreen(screenKey) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[screenKey].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      updateGlobalProgress();
+    }
+    function updateGlobalProgress() {
+      let progress = 0;
+      if (state.chapter1Done) progress += 33;
+      if (state.chapter2Done) progress += 33;
+      if (state.chapter3Done) progress = 100;
+      const pairs = [
+        ["globalProgressFill1", "globalProgressText1"],
+        ["globalProgressFill2", "globalProgressText2"],
+        ["globalProgressFill3", "globalProgressText3"]
+      ];
+      pairs.forEach(([fillId, textId]) => {
+        const fill = document.getElementById(fillId);
+        const text = document.getElementById(textId);
+        if (fill) fill.style.width = progress + "%";
+        if (text) text.textContent = progress + "%";
+      });
+    }
+    // ---------------------------------------------------------
+    // SOM OPCIONAL COM WEB AUDIO API
+    // ---------------------------------------------------------
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+    function beep(freq = 440, duration = 0.08, type = "sine", volume = 0.03) {
+      if (!state.soundOn) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = volume;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.stop(audioCtx.currentTime + duration);
+    }
+    function successSound() {
+      beep(523, 0.08, "triangle", 0.04);
+      setTimeout(() => beep(659, 0.08, "triangle", 0.04), 70);
+      setTimeout(() => beep(784, 0.12, "triangle", 0.04), 140);
+    }
+    function errorSound() {
+      beep(220, 0.12, "sawtooth", 0.03);
+      setTimeout(() => beep(180, 0.14, "sawtooth", 0.03), 80);
+    }
+    function clickSound() {
+      beep(420, 0.05, "square", 0.02);
+    }
+    document.getElementById("soundToggle").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById("soundToggle").textContent = state.soundOn ? "Som: Ligado" : "Som: Desligado";
+      clickSound();
+    });
+    // ---------------------------------------------------------
+    // FUNÇÕES UTILITÁRIAS DE FEEDBACK
+    // ---------------------------------------------------------
+    function showFeedback(elementId, message, type = "success") {
+      const box = document.getElementById(elementId);
+      box.className = "feedback show " + type;
+      box.innerHTML = message;
+    }
+    function clearFeedback(elementId) {
+      const box = document.getElementById(elementId);
+      box.className = "feedback";
+      box.innerHTML = "";
+    }
+    // ---------------------------------------------------------
+    // SISTEMA GENÉRICO DE DRAG AND DROP
+    // ---------------------------------------------------------
+    let draggedElement = null;
+    function setupDraggables(selector) {
+      document.querySelectorAll(selector).forEach(item => {
+        item.addEventListener("dragstart", () => {
+          draggedElement = item;
+          item.classList.add("dragging");
+        });
+        item.addEventListener("dragend", () => {
+          item.classList.remove("dragging");
+        });
+      });
+    }
+    function setupDropTargets(selector, onDropCallback) {
+      document.querySelectorAll(selector).forEach(zone => {
+        zone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          zone.classList.add("over");
+        });
+        zone.addEventListener("dragleave", () => {
+          zone.classList.remove("over");
+        });
+        zone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          zone.classList.remove("over");
+          if (draggedElement) {
+            onDropCallback(zone, draggedElement);
+            clickSound();
+          }
+        });
+      });
+    }
+    // ---------------------------------------------------------
+    // CAPÍTULO 1 - ORGANOGRAMA
+    // ---------------------------------------------------------
+    function setupChapter1() {
+      setupDraggables(".drag-item");
+      setupDropTargets(".dropzone", (zone, item) => {
+        zone.appendChild(item);
+      });
+      document.getElementById("checkCh1Btn").addEventListener("click", checkChapter1);
+    }
+    function checkChapter1() {
+      const zones = document.querySelectorAll(".dropzone");
+      let total = 0;
+      let correct = 0;
+      zones.forEach(zone => {
+        zone.classList.remove("correct", "wrong");
+        const expectedSector = zone.dataset.sector;
+        const items = [...zone.querySelectorAll(".drag-item")];
+        items.forEach(item => {
+          total++;
+          if (item.dataset.sector === expectedSector) {
+            correct++;
+          }
+        });
+        const zoneAllCorrect = items.length > 0 && items.every(item => item.dataset.sector === expectedSector);
+        if (zoneAllCorrect) {
+          zone.classList.add("correct");
+        } else {
+          zone.classList.add("wrong");
+        }
+      });
+      const allEmployeesPlaced = document.querySelectorAll("#employeeList .drag-item").length === 0;
+      const allCorrect = total === 6 && correct === 6 && allEmployeesPlaced;
+      if (allCorrect) {
+        state.chapter1Done = true;
+        successSound();
+        showFeedback(
+          "feedbackCh1",
+          `
+          <strong>Organograma concluído com sucesso.</strong><br>
+          Benefícios alcançados:
+          <ul class="benefit-list">
+            <li>Responsabilidades ficaram mais claras entre os setores.</li>
+            <li>A comunicação interna se tornou mais objetiva.</li>
+            <li>Redução de falhas por dúvida sobre papéis e funções.</li>
+          </ul>
+          `,
+          "success"
+        );
+        document.getElementById("nextToCh2Btn").classList.remove("hidden");
+      } else {
+        errorSound();
+        showFeedback(
+          "feedbackCh1",
+          "<strong>Ainda há inconsistências.</strong><br>Revise a distribuição dos colaboradores entre Comercial, Operacional e Administrativo.",
+          "error"
+        );
+      }
+      updateGlobalProgress();
+    }
+    // ---------------------------------------------------------
+    // CAPÍTULO 2 - FLUXOGRAMA
+    // ---------------------------------------------------------
+    function setupChapter2() {
+      setupDropTargets(".task-slot", (slot, item) => {
+        // Permite apenas um item por slot.
+        const existing = slot.querySelector(".flow-drag");
+        if (existing) {
+          document.getElementById("flowItems").appendChild(existing);
+        }
+        slot.appendChild(item);
+      });
+      document.getElementById("checkCh2Btn").addEventListener("click", checkChapter2);
+    }
+    function checkChapter2() {
+      const slots = document.querySelectorAll(".task-slot");
+      let correct = 0;
+      slots.forEach(slot => {
+        slot.classList.remove("correct", "wrong");
+        const item = slot.querySelector(".flow-drag");
+        if (!item) {
+          slot.classList.add("wrong");
+          return;
+        }
+        if (item.dataset.step === slot.dataset.correct) {
+          slot.classList.add("correct");
+          correct++;
+        } else {
+          slot.classList.add("wrong");
+        }
+      });
+      if (correct === 4) {
+        state.chapter2Done = true;
+        successSound();
+        showFeedback(
+          "feedbackCh2",
+          `
+          <strong>Fluxograma organizado corretamente.</strong><br>
+          O fluxo padronizado ajuda a:
+          <ul class="benefit-list">
+            <li>Reduzir atrasos na tramitação dos documentos.</li>
+            <li>Evitar perda de informação em etapas críticas.</li>
+            <li>Melhorar a previsibilidade e o controle do processo.</li>
+          </ul>
+          `,
+          "success"
+        );
+        document.getElementById("nextToCh3Btn").classList.remove("hidden");
+      } else {
+        errorSound();
+        showFeedback(
+          "feedbackCh2",
+          "<strong>A sequência ainda não está correta.</strong><br>Reorganize as etapas do documento até formar o fluxo ideal.",
+          "error"
+        );
+      }
+      updateGlobalProgress();
+    }
+    // ---------------------------------------------------------
+    // CAPÍTULO 3 - CRONOGRAMA
+    // ---------------------------------------------------------
+    function setupChapter3() {
+      setupDraggables(".task-item");
+      setupDropTargets(".day-slot", (slot, item) => {
+        const existing = slot.querySelector(".task-item");
+        if (existing) {
+          document.getElementById("taskPool").appendChild(existing);
+        }
+        slot.appendChild(item);
+        updateProductivityPreview();
+      });
+      document.getElementById("checkCh3Btn").addEventListener("click", checkChapter3);
+    }
+    function updateProductivityPreview() {
+      const slots = document.querySelectorAll(".day-slot");
+      let correct = 0;
+      slots.forEach(slot => {
+        const item = slot.querySelector(".task-item");
+        if (item && item.dataset.day === slot.dataset.day) {
+          correct++;
+        }
+      });
+      const percent = Math.round((correct / 5) * 100);
+      document.getElementById("productivityFill").style.width = percent + "%";
+      document.getElementById("productivityText").textContent = percent + "%";
+    }
+    function checkChapter3() {
+      const slots = document.querySelectorAll(".day-slot");
+      let correct = 0;
+      slots.forEach(slot => {
+        slot.classList.remove("correct", "wrong");
+        const item = slot.querySelector(".task-item");
+        if (!item) {
+          slot.classList.add("wrong");
+          return;
+        }
+        if (item.dataset.day === slot.dataset.day) {
+          slot.classList.add("correct");
+          correct++;
+        } else {
+          slot.classList.add("wrong");
+        }
+      });
+      updateProductivityPreview();
+      if (correct === 5) {
+        state.chapter3Done = true;
+        successSound();
+        document.getElementById("productivityFill").style.width = "100%";
+        document.getElementById("productivityText").textContent = "100%";
+        showFeedback(
+          "feedbackCh3",
+          `
+          <strong>Cronograma finalizado com excelência.</strong><br>
+          A gestão do tempo agora permite:
+          <ul class="benefit-list">
+            <li>Distribuição equilibrada das tarefas ao longo da semana.</li>
+            <li>Mais previsibilidade nos prazos internos.</li>
+            <li>Maior produtividade com menos sobrecarga e retrabalho.</li>
+          </ul>
+          `,
+          "success"
+        );
+        document.getElementById("finishMissionBtn").classList.remove("hidden");
+      } else {
+        errorSound();
+        showFeedback(
+          "feedbackCh3",
+          "<strong>O cronograma ainda pode melhorar.</strong><br>Revise a posição das atividades e alinhe cada tarefa ao dia correto.",
+          "error"
+        );
+      }
+      updateGlobalProgress();
+    }
+    // ---------------------------------------------------------
+    // REINÍCIO DO JOGO
+    // ---------------------------------------------------------
+    function resetGame() {
+      state.chapter1Done = false;
+      state.chapter2Done = false;
+      state.chapter3Done = false;
+      // Reset feedbacks
+      clearFeedback("feedbackCh1");
+      clearFeedback("feedbackCh2");
+      clearFeedback("feedbackCh3");
+      // Esconde botões de avanço
+      document.getElementById("nextToCh2Btn").classList.add("hidden");
+      document.getElementById("nextToCh3Btn").classList.add("hidden");
+      document.getElementById("finishMissionBtn").classList.add("hidden");
+      // Reset capítulo 1
+      const employeeList = document.getElementById("employeeList");
+      const employees = [
+        ["Ana - Vendas", "Comercial"],
+        ["Bruno - Logística", "Operacional"],
+        ["Carla - Arquivos", "Administrativo"],
+        ["Diego - Clientes", "Comercial"],
+        ["Elaine - Processos", "Operacional"],
+        ["Fabio - Financeiro", "Administrativo"]
+      ];
+      employeeList.innerHTML = "";
+      employees.forEach(([name, sector]) => {
+        const div = document.createElement("div");
+        div.className = "drag-item";
+        div.draggable = true;
+        div.dataset.name = name;
+        div.dataset.sector = sector;
+        div.textContent = name;
+        employeeList.appendChild(div);
+      });
+      document.querySelectorAll(".dropzone").forEach(zone => {
+        zone.classList.remove("correct", "wrong");
+        zone.querySelectorAll(".drag-item").forEach(item => employeeList.appendChild(item));
+      });
+      // Reset capítulo 2
+      const flowItems = document.getElementById("flowItems");
+      flowItems.innerHTML = `
+        <div class="drag-item flow-drag" draggable="true" data-step="Arquivar">Arquivar</div>
+        <div class="drag-item flow-drag" draggable="true" data-step="Conferir">Conferir</div>
+        <div class="drag-item flow-drag" draggable="true" data-step="Receber Documento">Receber Documento</div>
+        <div class="drag-item flow-drag" draggable="true" data-step="Aprovar">Aprovar</div>
+      `;
+      document.querySelectorAll(".task-slot").forEach(slot => {
+        slot.classList.remove("correct", "wrong");
+        slot.querySelectorAll(".flow-drag").forEach(item => flowItems.appendChild(item));
+      });
+      // Reset capítulo 3
+      const taskPool = document.getElementById("taskPool");
+      taskPool.innerHTML = `
+        <div class="task-item" draggable="true" data-task="Receber contratos" data-day="Segunda">Receber contratos</div>
+        <div class="task-item" draggable="true" data-task="Conferir dados" data-day="Terça">Conferir dados</div>
+        <div class="task-item" draggable="true" data-task="Aprovar documentos" data-day="Quarta">Aprovar documentos</div>
+        <div class="task-item" draggable="true" data-task="Arquivar registros" data-day="Quinta">Arquivar registros</div>
+        <div class="task-item" draggable="true" data-task="Relatório final" data-day="Sexta">Relatório final</div>
+      `;
+      document.querySelectorAll(".day-slot").forEach(slot => {
+        slot.classList.remove("correct", "wrong", "over");
+        slot.querySelectorAll(".task-item").forEach(item => taskPool.appendChild(item));
+      });
+      document.getElementById("productivityFill").style.width = "0%";
+      document.getElementById("productivityText").textContent = "0%";
+      // Reconfigura drag and drop após recriação dos elementos
+      setupDraggables(".drag-item");
+      setupDraggables(".task-item");
+      updateGlobalProgress();
+      showScreen("home");
+    }
+    // ---------------------------------------------------------
+    // EVENTOS DE BOTÕES
+    // ---------------------------------------------------------
+    document.getElementById("startMissionBtn").addEventListener("click", () => {
+      clickSound();
+      showScreen("ch1");
+      iniciarMusicaGameplay();
+    });
+    document.getElementById("nextToCh2Btn").addEventListener("click", () => {
+      clickSound();
+      showScreen("ch2");
+    });
+    document.getElementById("nextToCh3Btn").addEventListener("click", () => {
+      clickSound();
+      showScreen("ch3");
+    });
+    document.getElementById("finishMissionBtn").addEventListener("click", () => {
+      clickSound();
+      showScreen("final");
+      iniciarMusicaFimExpediente();
+    });
+    document.getElementById("playAgainBtn").addEventListener("click", () => {
+      clickSound();
+      resetGame();
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      clickSound();
+      resetGame();
+    });
+    // ---------------------------------------------------------
+    // INICIALIZAÇÃO
+    // ---------------------------------------------------------
+    setupChapter1();
+    setupChapter2();
+    setupChapter3();
+    updateGlobalProgress();
+
+// ==========================================
+// GERENCIADOR DE ÁUDIO (TRILHA SONORA)
+// ==========================================
+
+// Configuração dos arquivos de áudio
+const menuMusic = new Audio("./OST/menu.mp3");
+const gameplayMusic = new Audio("./OST/gameplay.mp3"); // Nova: Música de jogo
+const endShiftMusic = new Audio("./OST/final.mp3"); // Nova: Fim do expediente
+
+// Configurações iniciais de loop e volume
+menuMusic.loop = true;
+menuMusic.volume = 0.3;
+
+gameplayMusic.loop = true;
+gameplayMusic.volume = 0.15; // Volume um pouco mais baixo para não atrapalhar o foco
+
+endShiftMusic.loop = false;  // Geralmente música de fim de turno toca apenas uma vez (vitória/encerra)
+endShiftMusic.volume = 0.25;
+
+// Função auxiliar para parar IMEDIATAMENTE todas as músicas em execução
+function pararTodasMusicas() {
+    [menuMusic, gameplayMusic, endShiftMusic].forEach(musica => {
+        musica.pause();
+        musica.currentTime = 0; // Reseta a música para o início
+    });
+}
+
+// Primeiro clique do usuário na tela libera e inicia a música do Menu
+document.addEventListener("click", () => {
+    // Só toca se nenhuma outra música estiver rodando
+    if (menuMusic.paused && gameplayMusic.paused && endShiftMusic.paused) {
+        menuMusic.play().catch(err => console.log("Áudio bloqueado pelo navegador:", err));
+    }
+}, { once: true });
+
+
+// ==========================================
+// FUNÇÕES DE TRANSIÇÃO (CHAME ONDE PRECISAR)
+// ==========================================
+
+// Chame esta função quando o jogador clicar em "Iniciar Missão"
+function iniciarMusicaGameplay() {
+    pararTodasMusicas();
+    gameplayMusic.play().catch(err => console.log("Erro ao tocar gameplay:", err));
+}
+
+// Chame esta função quando o minigame terminar / expediente encerrar
+function iniciarMusicaFimExpediente() {
+    pararTodasMusicas();
+    endShiftMusic.play().catch(err => console.log("Erro ao tocar fim de expediente:", err));
+}
+
+// Chame esta função se o jogador voltar para o Menu Principal ou resetar o jogo
+function voltarParaMusicaMenu() {
+    pararTodasMusicas();
+    menuMusic.play().catch(err => console.log("Erro ao voltar para o menu:", err));
+}
+
+  </script>
+</body>
+</html>
